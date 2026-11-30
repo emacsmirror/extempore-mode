@@ -35,11 +35,13 @@ jobs:
           gh release download -R digego/extempore -p "extempore-linux-x86_64-*.zip" \
             -D "$RUNNER_TEMP/release"
           unzip -q "$RUNNER_TEMP"/release/*.zip -d "$RUNNER_TEMP/release"
-          xtm=$(echo "$RUNNER_TEMP"/release/extempore-linux-x86_64-*/extempore)
+          xtm=$(echo "$RUNNER_TEMP"/release/extempore-linux-x86_64-*/bin/extempore)
+          test -x "$xtm"
           basename "$RUNNER_TEMP"/release/*.zip  # the release tested against
           mkdir "$RUNNER_TEMP/run" && cd "$RUNNER_TEMP/run"
           "$xtm" --no-audio --no-legacy-server --nrepl-port 0 > extempore.log 2>&1 &
           for _ in $(seq 60); do [ -s .nrepl-port ] && break; sleep 1; done
+          [ -s .nrepl-port ] || { cat extempore.log; exit 1; }
           echo "EXTEMPORE_TEST_PROGRAM=$xtm" >> "$GITHUB_ENV"
           echo "EXTEMPORE_TEST_PORT=$(cat .nrepl-port)" >> "$GITHUB_ENV"
       - name: Test
